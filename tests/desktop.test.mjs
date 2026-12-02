@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
+import {mkdtemp, rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 const require = createRequire(import.meta.url);
@@ -9,6 +10,38 @@ const {assetPath, entryURL, trustedSender, rendererPreferences, validPayload} = 
 const {Diagnostics} = require('../apps/desktop/.build/diagnostics.js');
 const {OfflineWorkspace} = require('../apps/desktop/.build/offline-workspace.js');
 const {configureSmokeRendering, smokeCaptureEnabled} = require('../apps/desktop/.build/smoke-rendering.js');
+const {showSnapSandboxNotice} = require('../apps/desktop/.build/snap-sandbox-notice.js');
+
+test('Snap startup awaits the localized security notice and shows it again only after a mode change', async t => {
+  const profile = await mkdtemp(join(tmpdir(), 'z2ma-snap-notice-'));
+  t.after(() => rm(profile, {recursive: true, force: true}));
+  const locales = join(import.meta.dirname, '../apps/desktop/.build/renderer/locales');
+  const messages = [];
+  const opened = Promise.withResolvers();
+  const dismissal = Promise.withResolvers();
+  const startup = showSnapSandboxNotice(profile, locales, 'de', 'disconnected', async options => {
+    messages.push(options);
+    opened.resolve();
+    await dismissal.promise;
+  });
+  await Promise.race([opened.promise, startup.then(() => assert.fail('The startup notice did not wait for acknowledgement'))]);
+  dismissal.resolve();
+  await startup;
+  assert.match(messages[0].message, /strengeres Snap-Profil/);
+  assert.deepEqual(messages[0].buttons, ['Weiter']);
+  const show = async options => { messages.push(options); };
+  await showSnapSandboxNotice(profile, locales, 'de', 'disconnected', show);
+  assert.equal(messages.length, 1);
+  await showSnapSandboxNotice(profile, locales, 'en', 'connected', show);
+  await showSnapSandboxNotice(profile, locales, 'en', 'connected', show);
+  assert.equal(messages.length, 2);
+  assert.match(messages[1].message, /Chromium renderer isolation/);
+  assert.deepEqual(messages[1].buttons, ['Continue']);
+  for (const {detail} of messages) {
+    assert.match(detail, /sudo snap connect z2m-automations:chromium-sandbox/);
+    assert.match(detail, /sudo snap disconnect z2m-automations:chromium-sandbox/);
+  }
+});
 
 test('capture-free smoke disables success and failure images for source and packaged arguments', () => {
   for (const prefix of [['electron', 'apps/desktop'], ['Z2M-Automations.exe']]) {

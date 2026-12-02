@@ -6,6 +6,15 @@ description: |
   Design, check and transfer automations to your Zigbee2MQTT systems.
   Projects and drafts are saved locally and the app includes offline help
   in English and German.
+
+  On first launch the app explains two security modes. By default the snap
+  uses a more restrictive Snap profile without Chromium's separate renderer
+  sandbox. A renderer vulnerability could expose files accessible to the app's
+  main process. Manually connecting the optional chromium-sandbox plug adds
+  Chromium renderer isolation and gives the snap, including its main process,
+  additional system permissions. A main-process vulnerability could then have
+  a wider impact. The app selects the mode on each launch. Restart the app
+  after changing the connection.
 license: PolyForm-Noncommercial-1.0.0
 base: core24
 grade: devel
@@ -14,6 +23,8 @@ platforms:
   amd64:
 
 plugs:
+  browser-support:
+    interface: browser-support
   chromium-sandbox:
     interface: browser-support
     allow-sandbox: true
@@ -23,17 +34,23 @@ plugs:
 apps:
   z2m-automations:
     extensions: [gnome]
-    command: usr/lib/z2m-automations/Z2M-Automations --disable-setuid-sandbox
+    command: bin/launch-z2ma
     desktop: usr/share/applications/z2m-automations.desktop
     environment:
       XDG_CONFIG_HOME: $SNAP_USER_DATA/.config
     plugs:
+      - browser-support
       - chromium-sandbox
       - home
       - network
       - password-manager-service
 
 parts:
+  launcher:
+    plugin: nil
+    source: launcher
+    override-build: |
+      install -Dm755 "$CRAFT_PART_SRC/launch.sh" "$CRAFT_PART_INSTALL/bin/launch-z2ma"
   desktop:
     plugin: dump
     source: app.deb

@@ -5,8 +5,36 @@ import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
+import {spawnSync} from 'node:child_process';
 const require = createRequire(import.meta.url);
 const {stageRuntimeDependencies} = require('../apps/desktop/runtime-dependencies.cjs');
+
+test('the strict Snap packages the conditional launcher with separate standard and optional browser plugs', async () => {
+  const recipe = require('js-yaml').load(await readFile(new URL('../apps/desktop/snap/snapcraft.yaml', import.meta.url), 'utf8'));
+  const app = recipe.apps['z2m-automations'];
+  assert.equal(recipe.confinement, 'strict');
+  assert.equal(app.command, 'bin/launch-z2ma');
+  assert.ok(app.plugs.includes('browser-support') && app.plugs.includes('chromium-sandbox'));
+  assert.deepEqual(recipe.plugs['browser-support'], {interface: 'browser-support'});
+  assert.deepEqual(recipe.plugs['chromium-sandbox'], {interface: 'browser-support', 'allow-sandbox': true});
+});
+
+test('the Snap launcher selects Chromium isolation from the actual plug status', {skip: process.platform === 'win32'}, async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'z2ma-snap-launch-'));
+  t.after(() => rm(directory, {recursive: true, force: true}));
+  const bin = join(directory, 'usr/lib/z2m-automations');
+  await mkdir(bin, {recursive: true});
+  await writeFile(join(bin, 'Z2M-Automations'), "#!/bin/sh\nprintf '%s\\n' \"$@\"\n", {mode: 0o755});
+  await writeFile(join(directory, 'snapctl'), '#!/bin/sh\n[ "$*" = "is-connected chromium-sandbox" ] || exit 2\nexit "$TEST_PLUG_STATUS"\n', {mode: 0o755});
+  const launcher = new URL('../apps/desktop/snap/launch.sh', import.meta.url);
+  const appArgs = ['--smoke-test', 'separate argument'];
+  for (const [status, flag, exit] of [[0, '--disable-setuid-sandbox', 0], [1, '--no-sandbox', 0], [2, null, 2]]) {
+    const result = spawnSync('/bin/sh', [launcher.pathname, ...appArgs], {encoding: 'utf8',
+      env: {...process.env, SNAP: directory, PATH: directory + ':' + process.env.PATH, TEST_PLUG_STATUS: String(status)}});
+    assert.equal(result.status, exit, result.stderr);
+    assert.equal(result.stdout, flag ? [flag, ...appArgs, ''].join('\n') : '');
+  }
+});
 
 test('packaging matchers support modern filters while legacy ASAR callers retain their function API', () => {
   const builder = createRequire(require.resolve('app-builder-lib'));

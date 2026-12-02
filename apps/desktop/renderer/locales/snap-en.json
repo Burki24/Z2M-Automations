@@ -1,0 +1,7 @@
+{
+  "title": "Z2M-Automations · Snap security",
+  "disconnected": "Current mode: stricter Snap profile",
+  "connected": "Current mode: additional Chromium renderer isolation",
+  "details": "Without the optional connection, the Snap profile is more restrictive and Chromium has no separate renderer sandbox. A renderer flaw could give an attacker access to files that the main process can reach.\n\nWith the optional connection, Chromium isolates the renderer, and the Snap profile grants additional system permissions to the app. A flaw in the main process could then have a wider impact.\n\nTo change modes, quit the app and run one of these commands, then reopen it.\n\nAdd renderer isolation:\nsudo snap connect z2m-automations:chromium-sandbox\n\nRestore the stricter Snap profile:\nsudo snap disconnect z2m-automations:chromium-sandbox",
+  "continue": "Continue"
+}
