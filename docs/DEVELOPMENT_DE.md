@@ -568,13 +568,31 @@ Build-Umgebung.
 ```sh
 bash scripts/build-snap-prototype.sh path/to/z2m-automations_0.135.0_amd64.deb artifacts/snap-prototype
 sudo snap install --dangerous artifacts/snap-prototype/z2m-automations_0.135.0_amd64.snap
-sudo snap connect z2m-automations:chromium-sandbox
 snap run z2m-automations
 ```
 
-Der Prototyp verwendet strikte Sandbox-Regeln und benötigt eine manuelle
-Verbindung zur Chromium-Sandbox-Schnittstelle. Verbinde für geschützte
-MQTT-Zugangsdaten in der Test-VM ausdrücklich
+Verwende ein DEB aus einem Quellstand mit dem Snap-Sicherheitshinweis.
+Die Versionsnummer in den Befehlen ist ein Beispiel.
+
+Der Snap verwendet in beiden Modi strikte Snap-Isolation. Die Standardinstallation
+startet mit einem strengeren Snap-Profil und ohne eigene Chromium-Sandbox für den
+Renderer. Eine Sicherheitslücke im Renderer könnte Dateien offenlegen, die auch
+der Hauptprozess erreichen kann. Die optionale Verbindung `chromium-sandbox`
+isoliert den Renderer zusätzlich und gibt dem Snap einschließlich Hauptprozess
+weitere Systemberechtigungen. Eine Sicherheitslücke im Hauptprozess könnte dadurch
+größere Auswirkungen haben. Die App erklärt die beiden Modi beim ersten Start
+und nach einem Moduswechsel. Beende und starte die App nach jeder Änderung der
+Verbindung erneut, um beide Modi zu prüfen.
+
+```sh
+sudo snap connect z2m-automations:chromium-sandbox
+snap run z2m-automations
+# Beende die App, bevor du die Verbindung erneut änderst.
+sudo snap disconnect z2m-automations:chromium-sandbox
+snap run z2m-automations
+```
+
+Verbinde für geschützte MQTT-Zugangsdaten in der Test-VM ausdrücklich
 `z2m-automations:password-manager-service`. Das gewährt Zugriff auf den
 Passwortmanager des Desktops. Ist der Schlüsselbund ohne diese Schnittstelle
 nicht erreichbar, muss die App das geschützte Speichern ablehnen.

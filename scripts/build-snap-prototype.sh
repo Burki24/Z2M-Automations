@@ -26,8 +26,9 @@ output=$(realpath -e -- "$output")
 project=$(mktemp -d -- "$output/.snap-build.XXXXXXXX")
 trap 'rm -rf -- "$project"' EXIT
 
-mkdir -- "$project/snap"
+mkdir -- "$project/snap" "$project/launcher"
 cp -- "$deb" "$project/app.deb"
+cp -- "$root/apps/desktop/snap/launch.sh" "$project/launcher/launch.sh"
 sed "s/@DEB_VERSION@/$version/" "$root/apps/desktop/snap/snapcraft.yaml" > "$project/snap/snapcraft.yaml"
 cd -- "$project"
 filename="z2m-automations_${version}_amd64.snap"

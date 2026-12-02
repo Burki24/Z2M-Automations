@@ -501,12 +501,30 @@ version from that DEB. Use an isolated build environment if passing
 ```sh
 bash scripts/build-snap-prototype.sh path/to/z2m-automations_0.135.0_amd64.deb artifacts/snap-prototype
 sudo snap install --dangerous artifacts/snap-prototype/z2m-automations_0.135.0_amd64.snap
-sudo snap connect z2m-automations:chromium-sandbox
 snap run z2m-automations
 ```
 
-The prototype uses strict confinement and requires manual connection of the
-Chromium sandbox interface. For protected MQTT credentials, connect
+Use a DEB built from source that includes the Snap security notice. The
+version in the commands is an example.
+
+The Snap uses strict confinement in both modes. The standard installation
+starts with a more restrictive Snap profile and without Chromium's separate
+renderer sandbox. A renderer vulnerability could expose files that the main
+process can reach. The optional `chromium-sandbox` connection adds Chromium
+renderer isolation and grants the Snap additional system permissions, including
+to its main process. A main-process vulnerability could then have a wider
+impact. The app explains the trade-off at first launch and after a mode change.
+Check both modes by quitting and restarting the app after each connection change.
+
+```sh
+sudo snap connect z2m-automations:chromium-sandbox
+snap run z2m-automations
+# Quit the app before changing the connection again.
+sudo snap disconnect z2m-automations:chromium-sandbox
+snap run z2m-automations
+```
+
+For protected MQTT credentials, connect
 `z2m-automations:password-manager-service` explicitly in the test VM. This
 grants access to the desktop password manager. Without that interface, the
 application must refuse protected storage if the keyring is unavailable.

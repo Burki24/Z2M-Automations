@@ -19,6 +19,7 @@ import {smokeNetwork} from './smoke-network.js';
 import {smokeDrafts} from './smoke-drafts.js';
 import {smokeHelp} from './smoke-help.js';
 import {helpURL, allowedHelpNavigation, type HelpRequest} from './help.js';
+import {showSnapSandboxNotice} from './snap-sandbox-notice.js';
 
 if (process.platform === 'linux') app.setDesktopName('z2m-automations.desktop');
 
@@ -69,6 +70,12 @@ function nativeRequest(channel: 'theme' | 'help', payload: unknown): unknown {
 
 async function open(): Promise<void> {
   Menu.setApplicationMenu(null);
+  language = app.getLocale().startsWith('de') ? 'de' : 'en';
+  if (!smoke && process.platform === 'linux' && process.env['SNAP_NAME'] === 'z2m-automations') {
+    await showSnapSandboxNotice(app.getPath('userData'), join(assetsRoot, 'locales'), language,
+      app.commandLine.hasSwitch('no-sandbox') ? 'disconnected' : 'connected',
+      options => dialog.showMessageBox(options));
+  }
   const assets = new Set(readdirSync(assetsRoot, {recursive: true}).filter((name): name is string => typeof name === 'string').map(name => name.replaceAll('\\', '/')));
   const mime: Record<string, string> = {'.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json'};
   protocol.handle('z2ma', request => {
@@ -90,7 +97,6 @@ async function open(): Promise<void> {
     webPreferences: {...rendererPreferences, preload: join(__dirname, 'preload.js')}});
   const view = window.webContents;
   window.once('closed', () => { manual?.destroy(); });
-  language = app.getLocale().startsWith('de') ? 'de' : 'en';
   const vault = new Credentials(join(app.getPath('userData'), 'credentials'), osProtection(safeStorage, process.platform), process.platform);
   const reviewDialog = (key: string, detail?: string, notice = false): Promise<boolean> => window
     ? showConfirmation(window, {language, question: message(key), ...(detail === undefined ? {} : {detail}),
