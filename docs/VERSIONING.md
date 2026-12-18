@@ -30,16 +30,19 @@ The library mode and its two-component versions remain unchanged.
 
 ## Build order and immutable checkout
 
-1. The `version` prerequisite updates and checks `version.json`, then commits and
-   pushes metadata through the existing GitHub App. There is no separate parallel
-   metadata push workflow.
+1. The `version` prerequisite runs `npm run audit:dependencies` after a clean
+   install. Audit errors or findings of moderate severity or higher, including
+   development dependencies, stop versioning. After a successful audit,
+   the job updates and checks `version.json`, then commits and pushes metadata
+   through the existing GitHub App. There is no parallel metadata push workflow.
 2. After the push succeeds, `scripts/ci-build-ref.mjs capture` exposes the exact
    metadata commit SHA and version as reusable-workflow outputs. A superseded
    source produces empty outputs and no package jobs. An already versioned source
    can be rebuilt without incrementing its version again.
 3. Both platform jobs require that prerequisite and check out its immutable SHA.
    Each verifies HEAD, version and a clean tracked checkout before building. They
-   never resolve a moving branch name after the handoff. A later source push
+   repeat the audit on that exact commit and never resolve a moving branch
+   name after the handoff. A later source push
    cannot give Windows and Ubuntu different source or version metadata.
 4. Verification, packaging, source/package/installed smoke, removal checks and
    success-only artifact uploads retain their existing order and failure gates.

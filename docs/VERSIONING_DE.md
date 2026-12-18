@@ -40,16 +40,20 @@ zweiteilige Versionen bleiben unverändert.
 
 ## Build-Reihenfolge und unveränderlicher Checkout
 
-1. Die Voraussetzung `version` aktualisiert und prüft `version.json`, committet
-   und pusht die Metadaten anschließend über die vorhandene GitHub App. Es gibt
-   keinen getrennten parallelen Workflow für Metadatenpushes.
+1. Der Job `version` führt nach einer sauberen Installation
+   `npm run audit:dependencies` aus. Prüffehler und Befunde ab `moderate`
+   stoppen die Versionierung. Das gilt auch für Entwicklungsabhängigkeiten.
+   Nach erfolgreichem Audit aktualisiert und prüft der Job `version.json`.
+   Die vorhandene GitHub App übernimmt anschließend Commit und Push der
+   Metadaten. Dafür gibt es keinen parallelen Workflow.
 2. Nach erfolgreichem Push liefert `scripts/ci-build-ref.mjs capture` die genaue
    Metadaten-Commit-SHA und Version als Ausgaben des wiederverwendbaren Workflows.
    Eine überholte Quelle liefert leere Ausgaben und keine Paketjobs. Eine bereits
    versionierte Quelle lässt sich ohne erneute Versionserhöhung bauen.
 3. Beide Plattformjobs benötigen diese Voraussetzung und checken deren
    unveränderliche SHA aus. Jeder prüft vor dem Bau HEAD, Version und einen
-   sauberen Stand der versionierten Dateien. Nach der Übergabe lösen sie keinen
+   sauberen Stand der versionierten Dateien. Beide Jobs wiederholen das Audit
+   für genau diesen Commit. Nach der Übergabe lösen sie keinen
    veränderlichen Branchnamen mehr auf. Ein späterer Quellpush kann Windows und
    Ubuntu keine unterschiedlichen Quellen oder Versionsmetadaten geben.
 4. Verifikation, Paketbau, Smoke-Tests für Quelle/Paket/Installation,

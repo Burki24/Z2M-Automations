@@ -52,6 +52,11 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: '24.20.0'
+          cache: npm
+      - name: Install pinned dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Audit dependencies before versioning
+        run: npm run audit:dependencies
       - name: Check project before versioning
         run: node scripts/check-project.mjs
       - name: Determine and update application metadata

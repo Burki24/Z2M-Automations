@@ -48,11 +48,23 @@ test('Impeccable reviews the renderer and both manuals once on Linux without gat
   assert.doesNotMatch(review.run, /--(?:fix|write|cdp)\b/);
 });
 
-test('candidate packaging audits all dependencies and records immutable package identity after acceptance', () => {
+test('both versioning and packaging require a full dependency audit after installation', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.scripts['audit:dependencies'], 'npm audit --include=dev --audit-level=moderate');
+  for (const [job, target] of [
+    [workflow('update-application-metadata.yml').jobs['update-application-metadata'], step => step.id === 'metadata'],
+    [workflow('desktop.yml').jobs.desktop, step => step.run === 'npm run make']
+  ]) {
+    const audit = job.steps.findIndex(step => step.run === 'npm run audit:dependencies');
+    assert.ok(audit > 0 && audit < job.steps.findIndex(target));
+    assert.equal(job.steps[audit - 1].run, 'npm ci --ignore-scripts --no-audit --no-fund');
+    assert.ok(!job['continue-on-error'] && !job.steps[audit]['continue-on-error'] && !job.steps[audit].if);
+  }
+});
+
+test('candidate packaging records immutable package identity after acceptance', () => {
   const steps = workflow('desktop.yml').jobs.desktop.steps;
   const index = run => steps.findIndex(step => step.run === run);
-  assert.ok(index('npm run audit:dependencies') > index('npm ci --ignore-scripts --no-audit --no-fund'));
-  assert.ok(index('npm run audit:dependencies') < index('npm run make'));
   const candidate = steps[index('npm run prepare:rc')];
   assert.ok(candidate);
   assert.ok(index('npm run prepare:rc') > steps.findIndex(step => step.name === 'Verify installed Windows package'));
