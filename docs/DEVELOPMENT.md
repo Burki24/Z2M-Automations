@@ -237,9 +237,11 @@ Preserve this feedback when resolving styling issues.
 The Linux job in [desktop verification](../.github/workflows/desktop.yml)
 runs Impeccable 4.13.8 once between `npm run verify` and `npm run make`.
 It installs the CLI in the runner's temporary directory and scans the shared
-designer, desktop CSS and JavaScript, and the built confirmation dialog.
-The build places the dialog next to its shared stylesheet. The scan reads
-files only. Exit 2 reports findings as GitHub annotations. Technical failures
+designer, desktop CSS and JavaScript, the built confirmation dialog and both
+generated help pages (German and English) with their linked stylesheets.
+Home Assistant ships the same help pages in the workspace package, so its
+workflow skips them. The scan reads files only. Exit 2 reports findings
+as GitHub annotations. Technical failures
 remain visible in the step log. Only this three-minute review step is advisory.
 
 ## Setup and checks

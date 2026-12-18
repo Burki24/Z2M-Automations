@@ -75,6 +75,11 @@ jobs:
           test -s "$src/designer.css"
           test -s "$built/designer.css"
           test -s "$built/confirmation.html"
+          test -s "$built/help/de.html"
+          test -s "$built/help/en.html"
+          test -s "$built/help/manual.css"
+          cmp apps/desktop/help/manual.css "$built/help/manual.css"
+          cmp "$desktop/desktop-palette.css" "$built/desktop-palette.css"
           cmp "$desktop/confirmation.html" "$built/confirmation.html"
           cmp "$src/designer.css" "$built/designer.css"
           # Install outside the application's dependency tree. Never package the CLI.
@@ -82,7 +87,8 @@ jobs:
           npm install --prefix "$tools" --no-save --ignore-scripts --no-audit --no-fund impeccable@4.13.8
           cli="$tools/node_modules/impeccable/cli/bin/cli.js"
           status=0
-          node "$cli" detect --github "$src" "$desktop"/*.css "$desktop"/*.js "$built/confirmation.html" || status=$?
+          node "$cli" detect --github "$src" "$desktop"/*.css "$desktop"/*.js \
+            "$built/confirmation.html" "$built/help/de.html" "$built/help/en.html" || status=$?
           case "$status" in
             0) echo "Impeccable found no issues." ;;
             2) echo "Review the UI annotations. Findings are advisory." ;;

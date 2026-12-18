@@ -277,9 +277,11 @@ die Einfügeposition an. Diese Rückmeldung bei Stilkorrekturen erhalten.
 Der Linux-Job der [Desktop-Prüfung](../.github/workflows/desktop.yml)
 führt Impeccable 4.13.8 einmal zwischen `npm run verify` und `npm run make` aus.
 Er installiert die CLI im temporären Verzeichnis des Runners und prüft den
-gemeinsamen Designer, CSS und JavaScript der Desktop-Oberfläche sowie den
-gebauten Bestätigungsdialog. Erst beim Build liegt das gemeinsame Stylesheet
-neben dem Dialog. Die Prüfung liest nur Dateien. Bei Exitcode 2 erscheinen
+gemeinsamen Designer, CSS und JavaScript der Desktop-Oberfläche, den gebauten
+Bestätigungsdialog und die generierten deutschen und englischen Hilfeseiten
+mit ihren verknüpften Stylesheets. Home Assistant übernimmt dieselben
+Hilfeseiten aus dem Workspace-Paket und prüft sie deshalb im eigenen Workflow
+kein zweites Mal. Die Prüfung liest nur Dateien. Bei Exitcode 2 erscheinen
 die Hinweise als GitHub-Annotationen. Technische Fehler bleiben im Protokoll
 sichtbar. Nur dieser auf drei Minuten begrenzte Prüfschritt ist unverbindlich.
 

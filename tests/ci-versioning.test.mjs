@@ -24,7 +24,7 @@ test('desktop packaging waits for application versioning and checks out its exac
   assert.deepEqual(desktop.jobs.desktop.strategy.matrix.os, ['windows-2025', 'ubuntu-24.04']);
 });
 
-test('Impeccable reviews the verified renderer once on Linux without gating packaging', () => {
+test('Impeccable reviews the renderer and both manuals once on Linux without gating packaging', () => {
   const {steps} = workflow('desktop.yml').jobs.desktop;
   const reviews = steps.filter(step => step.run?.includes('impeccable@'));
   assert.equal(reviews.length, 1);
@@ -38,7 +38,13 @@ test('Impeccable reviews the verified renderer once on Linux without gating pack
   assert.equal(review.shell, 'bash');
   assert.match(review.run, /mktemp -d "\$RUNNER_TEMP\//);
   assert.match(review.run, /npm install --prefix "\$tools" .*--ignore-scripts .*impeccable@\d+\.\d+\.\d+\s/);
-  assert.match(review.run, /detect --github .*confirmation\.html/);
+  const scans = review.run.replace(/\\\n\s*/g, ' ').split('\n').filter(line => line.includes('detect --github'));
+  assert.equal(scans.length, 1);
+  for (const page of ['confirmation.html', 'help/de.html', 'help/en.html']) {
+    assert.ok(review.run.includes(`test -s "$built/${page}"`));
+    assert.ok(scans[0].includes(`"$built/${page}"`));
+  }
+  assert.ok(review.run.includes('cmp apps/desktop/help/manual.css "$built/help/manual.css"'));
   assert.doesNotMatch(review.run, /--(?:fix|write|cdp)\b/);
 });
 
