@@ -72,7 +72,7 @@ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width:
 .operation-readiness > p, .operation-start-steps { color: var(--muted); font-size: .9375rem; }
 .operation-start-steps { padding-inline-start: 22px; line-height: 1.6; }
 .operation-networks { list-style: none; padding: 0; margin: 12px 0 0; max-height: 18rem; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; }
-.operation-networks li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid var(--line-strong); border-inline-start-width: 4px; border-radius: 8px; padding: 12px; margin-block-end: 8px; overflow-wrap: anywhere; }
+.operation-networks li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid var(--line-strong); border-radius: 8px; padding: 12px; padding-inline-start: 15px; margin-block-end: 8px; overflow-wrap: anywhere; }
 .operation-networks li > div { flex: 1 1 250px; min-width: 0; }
 .operation-networks p { margin: 5px 0 0; }
 .operation-networks [data-state="stopped"] { color: var(--danger); background: var(--danger-soft); }
@@ -161,8 +161,13 @@ h1 { font-size: 1.0625rem; letter-spacing: -.2px; }
 .order-buttons button { min-height: 23px; height: 23px; width: 23px; padding: 4px; }
 .order-buttons .up svg { transform: rotate(180deg); }
 .flow-card.dragging { opacity: .4; }
-.flow-card.drop-before { border-top: 3px solid var(--primary); padding-top: 14px; }
-.flow-card.drop-after { border-bottom: 3px solid var(--primary); padding-bottom: 14px; }
+/* Place the insertion marker in the 9px gap without resizing the drop target. */
+.flow-card.drop-before::before, .flow-card.drop-after::after {
+    content: ""; position: absolute; inset-inline: 0; pointer-events: none;
+    border-block-start: 3px solid var(--primary);
+}
+.flow-card.drop-before::before { top: -7px; }
+.flow-card.drop-after::after { bottom: -7px; }
 .canvas-footer { display: flex; justify-content: space-between; gap: 12px; padding: 13px 21px; border-top: 1px solid var(--line); color: var(--muted); background: var(--surface); font-size: .75rem; }
 .canvas-footer > span:first-child { display: flex; align-items: center; gap: 6px; }
 .small-dot { width: 5px; height: 5px; background: var(--primary); border-radius: 50%; }
