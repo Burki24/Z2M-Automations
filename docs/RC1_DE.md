@@ -148,8 +148,8 @@ Befunde.
 - Kompatibles ASAR des Ursprungsprojekts auf 4.3.2 aktualisieren. Es bringt glob
   14.0.6 und den korrigierten modernen Matcher in den gesperrten Abhängigkeitsbaum.
 - Der aktuelle NSIS-Builder benötigt weiterhin betroffene minimatch-9/10-Versionen.
-  Die Überschreibung im Wurzelpaket betrifft nur minimatch `>=7.0.0 <11.0.1`
-  und wählt 11.0.8. Benannter Matcher und die von diesen Verbrauchern genutzte
+  Die Überschreibung im Wurzelpaket betrifft minimatch `>=7.0.0 <11.0.10`
+  und wählt 11.0.10. Benannter Matcher und die von diesen Verbrauchern genutzte
   Klasse `Minimatch` werden geprüft. Ältere aufrufbare minimatch-3/5-Verbraucher
   bleiben unberührt.
 - Forge, NSIS-Maker und Laufzeitabhängigkeiten bleiben auf feste Versionen gesetzt.
@@ -168,6 +168,18 @@ es tinyglobby und picomatch eingebunden hat. Node-gyp und sein Header-Cache
 den Aufruf von node-gyp aus Electron Rebuild, die Suche nach Projektmappen und
 die Cache-Prüfung. Diese Überschreibungen entfallen, sobald Electron Rebuild
 einen Build-Abhängigkeitsbaum ohne Audit-Befunde auflöst.
+
+[Lauf 133](https://github.com/Burki24/Z2M-Automations/actions/runs/50239540557)
+meldete 15 Befunde. Die Build-Werkzeuge verwenden nun
+[glob 14.0.6](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g) anstelle von
+glob 7, [minimatch 11.0.10](https://github.com/advisories/GHSA-3924-r96c-gp9w)
+für moderne Aufrufer und [semver 7.8.6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)
+für die 7.7.x-Anforderung des Builders. Nach der sauberen Installation passt
+`npm run setup:tools` die bisherigen glob-Aufrufe mit Rückruffunktion in ASAR 3,
+electron-installer-common und rimraf 2 an. Die Versionsprüfungen bei Updates
+kontrollieren. Anpassungen und Überschreibungen entfernen, sobald die jeweiligen
+Werkzeuge die korrigierten Schnittstellen direkt unterstützen. Der vollständige
+Audit vor der Werkzeugvorbereitung und die anschließenden Pakettests bleiben bestehen.
 
 <a id="local-verification-on-2026-11-16"></a>
 

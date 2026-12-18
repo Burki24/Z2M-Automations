@@ -54,6 +54,56 @@ test('packaging matchers support modern filters while legacy ASAR callers retain
   assert.equal(legacyMatcher('resources/config.json', '**/*.json'), true);
 });
 
+test('legacy ASAR packagers discover nested files with the audited glob', {timeout: 10000}, async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'z2ma asar-'));
+  t.after(() => rm(directory, {recursive: true, force: true}));
+  const source = join(directory, 'input');
+  await mkdir(join(source, '.data'), {recursive: true});
+  await writeFile(join(source, '.data', 'sample.json'), '{}');
+  const lock = require('../package-lock.json');
+  const copies = Object.keys(lock.packages).filter(key => key.endsWith('/@electron/asar') && lock.packages[key].version.startsWith('3.'));
+  assert.ok(copies.length);
+  for (const [index, path] of copies.entries()) {
+    const location = new URL('../' + path + '/', import.meta.url);
+    if (lock.packages[path].optional && !existsSync(location)) continue;
+    const asar = createRequire(location)('./');
+    const archive = join(directory, index + '.asar');
+    await asar.createPackage(source, archive);
+    assert.equal(asar.extractFile(archive, join('.data', 'sample.json')).toString(), '{}');
+  }
+});
+
+test('temporary file cleanup still accepts glob callbacks', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'z2ma-cleanup-'));
+  t.after(() => rm(directory, {recursive: true, force: true}));
+  const cleanup = createRequire(require.resolve('temp'))('rimraf');
+  await writeFile(join(directory, 'one.tmp'), '');
+  await writeFile(join(directory, 'keep.txt'), '');
+  const pattern = join(directory, '*.tmp').replaceAll('\\', '/');
+  await new Promise((resolve, reject) => cleanup(pattern, error => error ? reject(error) : resolve()));
+  assert.equal(existsSync(join(directory, 'one.tmp')), false);
+  assert.equal(existsSync(join(directory, 'keep.txt')), true);
+});
+
+test('Debian installer reads app metadata and moves the generated package', async t => {
+  if (process.platform === 'win32' && !existsSync(new URL('../node_modules/electron-installer-common', import.meta.url))) {
+    return t.skip('The Debian maker is optional on Windows.');
+  }
+  const {ElectronInstaller, readMetadata} = require('electron-installer-common');
+  const directory = await mkdtemp(join(tmpdir(), 'z2ma-deb-'));
+  t.after(() => rm(directory, {recursive: true, force: true}));
+  const resources = join(directory, 'sample.app', 'Contents', 'Resources', 'app');
+  await mkdir(resources, {recursive: true});
+  await writeFile(join(resources, 'package.json'), '{"name":"sample"}');
+  assert.equal((await readMetadata({src: directory, logger() {}})).name, 'sample');
+  const installer = new ElectronInstaller({});
+  installer.packagePattern = join(directory, '*.deb').replaceAll('\\', '/');
+  installer.options = {dest: join(directory, 'out'), rename: join};
+  await writeFile(join(directory, 'sample.deb'), 'fixture');
+  await installer.movePackage();
+  assert.equal(await readFile(join(directory, 'out', 'sample.deb'), 'utf8'), 'fixture');
+});
+
 test('Electron rebuild can find native build files and verify cached headers', async t => {
   const builder = createRequire(require.resolve('app-builder-lib'));
   const rebuild = createRequire(builder.resolve('@electron/rebuild'));

@@ -121,7 +121,7 @@ These packages are build tools; the production-only audit reported no findings.
 - Update compatible upstream ASAR to 4.3.2, which brings glob 14.0.6 and the
   corrected modern matcher into the locked dependency closure.
 - The current NSIS builder still requires affected minimatch 9/10 versions.
-  The root override targets only minimatch `>=7.0.0 <11.0.1`, selecting 11.0.8.
+  The root override now targets minimatch `>=7.0.0 <11.0.10`, selecting 11.0.10.
   The named matcher and `Minimatch` class used by these consumers are tested.
   Legacy callable minimatch 3/5 consumers remain untouched.
 - Keep Forge, the NSIS maker and application runtime dependencies pinned.
@@ -138,6 +138,16 @@ adopted tinyglobby and picomatch. Both node-gyp and its header cache (cacache
 19.0.1) use the existing audited glob 14.0.6. The packaging test checks Electron
 Rebuild's node-gyp entry point, solution discovery and cache verification.
 Remove these overrides when Electron Rebuild resolves an audited dependency tree.
+
+Run [133](https://github.com/Burki24/Z2M-Automations/actions/runs/50239540557)
+reported 15 findings. The build tree now uses [glob 14.0.6](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)
+in place of glob 7, [minimatch 11.0.10](https://github.com/advisories/GHSA-3924-r96c-gp9w)
+for modern callers and [semver 7.8.6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)
+for the builder's 7.7.x range. After a clean install, `npm run setup:tools`
+adapts the old glob callback calls in ASAR 3, electron-installer-common and
+rimraf 2. Review these version guards at each upgrade. Remove each adjustment
+and its override when the upstream tools support the fixed APIs directly.
+Keep the full dependency audit before setup and the packaging tests afterwards.
 
 ## Local verification on 2026-11-16
 
