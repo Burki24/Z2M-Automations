@@ -274,6 +274,15 @@ Warnungen im Kontext prüfen. Die oberen und unteren Rahmen von
 `.flow-card.drop-before` und `.flow-card.drop-after` zeigen beim Verschieben
 die Einfügeposition an. Diese Rückmeldung bei Stilkorrekturen erhalten.
 
+Der Linux-Job der [Desktop-Prüfung](../.github/workflows/desktop.yml)
+führt Impeccable 4.13.8 einmal zwischen `npm run verify` und `npm run make` aus.
+Er installiert die CLI im temporären Verzeichnis des Runners und prüft den
+gemeinsamen Designer, CSS und JavaScript der Desktop-Oberfläche sowie den
+gebauten Bestätigungsdialog. Erst beim Build liegt das gemeinsame Stylesheet
+neben dem Dialog. Die Prüfung liest nur Dateien. Bei Exitcode 2 erscheinen
+die Hinweise als GitHub-Annotationen. Technische Fehler bleiben im Protokoll
+sichtbar. Nur dieser auf drei Minuten begrenzte Prüfschritt ist unverbindlich.
+
 <a id="setup-and-checks"></a>
 
 ## Einrichtung und Prüfungen

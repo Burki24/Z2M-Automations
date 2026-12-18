@@ -234,6 +234,14 @@ For example, the top and bottom borders of `.flow-card.drop-before` and
 `.flow-card.drop-after` indicate the drop position during reordering.
 Preserve this feedback when resolving styling issues.
 
+The Linux job in [desktop verification](../.github/workflows/desktop.yml)
+runs Impeccable 4.13.8 once between `npm run verify` and `npm run make`.
+It installs the CLI in the runner's temporary directory and scans the shared
+designer, desktop CSS and JavaScript, and the built confirmation dialog.
+The build places the dialog next to its shared stylesheet. The scan reads
+files only. Exit 2 reports findings as GitHub annotations. Technical failures
+remain visible in the step log. Only this three-minute review step is advisory.
+
 ## Setup and checks
 
 Catalog regressions fill the legacy choice budget before a synthetic window

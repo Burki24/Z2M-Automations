@@ -60,6 +60,34 @@ jobs:
         run: node scripts/ubuntu-apt.mjs prepare
       - name: Verify shared sources and desktop contracts
         run: npm run verify
+      - name: Review shared and desktop UI with Impeccable
+        if: runner.os == 'Linux'
+        shell: bash
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          DO_NOT_TRACK: '1'
+        run: |
+          set -euo pipefail
+          src=packages/designer/src
+          desktop=apps/desktop/renderer
+          built=apps/desktop/.build/renderer
+          test -s "$src/designer.css"
+          test -s "$built/designer.css"
+          test -s "$built/confirmation.html"
+          cmp "$desktop/confirmation.html" "$built/confirmation.html"
+          cmp "$src/designer.css" "$built/designer.css"
+          # Install outside the application's dependency tree. Never package the CLI.
+          tools="$(mktemp -d "$RUNNER_TEMP/impeccable.XXXXXXXX")"
+          npm install --prefix "$tools" --no-save --ignore-scripts --no-audit --no-fund impeccable@4.13.8
+          cli="$tools/node_modules/impeccable/cli/bin/cli.js"
+          status=0
+          node "$cli" detect --github "$src" "$desktop"/*.css "$desktop"/*.js "$built/confirmation.html" || status=$?
+          case "$status" in
+            0) echo "Impeccable found no issues." ;;
+            2) echo "Review the UI annotations. Findings are advisory." ;;
+            *) echo "::error::Impeccable scan failed (exit $status)." ; exit "$status" ;;
+          esac
       - name: Package the native application
         run: npm run make
       - name: Verify Windows renderer and IPC

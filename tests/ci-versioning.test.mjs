@@ -24,6 +24,24 @@ test('desktop packaging waits for application versioning and checks out its exac
   assert.deepEqual(desktop.jobs.desktop.strategy.matrix.os, ['windows-2025', 'ubuntu-24.04']);
 });
 
+test('Impeccable reviews the verified renderer once on Linux without gating packaging', () => {
+  const {steps} = workflow('desktop.yml').jobs.desktop;
+  const reviews = steps.filter(step => step.run?.includes('impeccable@'));
+  assert.equal(reviews.length, 1);
+  const [review] = reviews;
+  const index = steps.indexOf(review);
+  assert.equal(steps[index - 1].run, 'npm run verify');
+  assert.equal(steps[index + 1].run, 'npm run make');
+  assert.equal(review.if, "runner.os == 'Linux'");
+  assert.equal(review['continue-on-error'], true);
+  assert.ok(review['timeout-minutes'] > 0 && review['timeout-minutes'] <= 3);
+  assert.equal(review.shell, 'bash');
+  assert.match(review.run, /mktemp -d "\$RUNNER_TEMP\//);
+  assert.match(review.run, /npm install --prefix "\$tools" .*--ignore-scripts .*impeccable@\d+\.\d+\.\d+\s/);
+  assert.match(review.run, /detect --github .*confirmation\.html/);
+  assert.doesNotMatch(review.run, /--(?:fix|write|cdp)\b/);
+});
+
 test('candidate packaging audits all dependencies and records immutable package identity after acceptance', () => {
   const steps = workflow('desktop.yml').jobs.desktop.steps;
   const index = run => steps.findIndex(step => step.run === run);
