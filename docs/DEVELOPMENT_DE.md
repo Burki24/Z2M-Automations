@@ -231,6 +231,49 @@ heraus. Fehlt aktuelles Lesen, hebt die Verbindungsseite Verbinden oder Bestand
 lesen hervor. Bildfreier Desktop-Smoke prüft auch, dass Schritt 4 weder auf
 sich selbst verlinkt noch eine doppelte Symcon-Warnung enthält.
 
+<a id="ui-review-and-assets"></a>
+
+## Oberflächen und Grafiken prüfen
+
+Wenn vorhanden, unter `../SymconDevelopment/standards/` die Dateien
+`UI_DESIGN.md`, `UI_QUALITY.md`, `ICONS.md` und `VISUAL_DOCUMENTATION.md` heranziehen.
+Die folgenden Schritte funktionieren auch im einzelnen Klon. Build und
+Anwendung bleiben unabhängig von den Werkzeugen.
+
+1. Bedienhandlung und erwarteten Zustand festlegen. Gemeinsame Änderungen in
+   `packages/designer/src` pflegen. Die [Desktop-Palette](../AGENTS_DE.md#desktop-visual-identity)
+   und getrennte Host-Themes erhalten. Bei Verbraucherupdates den festgelegten
+   Import in Symcon und beide zusammengehörigen Archive für Designer und
+   Arbeitsbereich in HA prüfen.
+2. Mit Impeccable `audit` Fokus, Kontrast und Layout prüfen, mit `harden`
+   Fehler, Überläufe und DE/EN. Manuell dieselben Kriterien anwenden.
+   Schmale Fenster, große Schrift, Hell-/Dunkelmodus, Tastatur, Scrollgrenzen
+   und den Erhalt ungespeicherter Eingaben testen. Windows und Ubuntu getrennt
+   belegen. Bei einer simulierten ausbleibenden Übertragungsbestätigung prüfen,
+   dass der Entwurf erhalten bleibt, keine Erfolgsmeldung erscheint und keine
+   automatische Wiederholung erfolgt.
+3. Vorhandene Symbole bevorzugen. In Supericons nach allgemeinen Funktionen
+   suchen. SVGs lokal mit einheitlichen Strichstärken und viewBox ausliefern.
+   Für einfarbige Inline-Symbole möglichst currentColor nutzen. Bedienelemente
+   lokalisiert benennen und dekorative Symbole für Hilfstechniken ausblenden.
+   Quelle und Lizenz vor der Weitergabe dokumentieren.
+4. Mermaid-Quellen erhalten. Bei Bedarf mit Diagram Builder lokale SVG-Abläufe
+   erstellen. Pfeile und Fehlerpfade am Code prüfen. Quellen, Exporte und
+   Alternativtexte in DE/EN gemeinsam aktualisieren. Alle SVGs auf Skripte,
+   Ereignisattribute, eingebettetes HTML und externe Abhängigkeiten prüfen.
+5. Für externe Werkzeuge nur synthetische Beispiele verwenden. Quelltext, DOM
+   und Accessibility-Daten ohne Aufnahme prüfen. Automatische Aufnahmen im
+   Fehlerfall deaktivieren. Bildschirm-, Desktop- und Fensteraufnahmen sowie
+   bildbasierte Steuerung erfordern vorherige ausdrückliche Zustimmung für die
+   aktuelle Aufgabe mit Ziel, Zweck und Umfang. Host, Paket, Handlung, Erwartung,
+   Ergebnis und offene Prüfungen nennen. Die bisherigen Prüfungen bleiben bestehen.
+
+Für eine reine Quelltextprüfung im Repository-Stamm den installierten
+Impeccable-Starter mit `detect --json packages/designer/src` ausführen.
+Warnungen im Kontext prüfen. Die oberen und unteren Rahmen von
+`.flow-card.drop-before` und `.flow-card.drop-after` zeigen beim Verschieben
+die Einfügeposition an. Diese Rückmeldung bei Stilkorrekturen erhalten.
+
 <a id="setup-and-checks"></a>
 
 ## Einrichtung und Prüfungen

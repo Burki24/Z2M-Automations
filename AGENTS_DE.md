@@ -89,6 +89,12 @@
 
 ## Erscheinungsbild der Desktop-Anwendung
 
+Bei Änderungen an Oberflächen oder Diagrammen gilt die [Prüfliste](docs/DEVELOPMENT_DE.md#ui-review-and-assets).
+Nutze Impeccable für Reviews, Supericons für fehlende Symbole und Diagram Builder
+für Ablaufgrafiken. Die Kriterien gelten auch ohne verfügbare Plugins.
+Bildschirmaufnahmen und bildbasierte Steuerung erfordern ausdrückliche Zustimmung
+für die aktuelle Aufgabe.
+
 Nutze unter Windows und Linux die Palette aus
 `apps/desktop/renderer/desktop-palette.css`. Verwende ihre semantischen Tokens
 für Arbeitsbereich, Formulare und App-Dialoge. Die eingebettete Symcon-Palette

@@ -73,6 +73,11 @@
 
 ## Desktop visual identity
 
+For UI or diagram changes follow the [review checklist](docs/DEVELOPMENT.md#ui-review-and-assets).
+Use Impeccable for review, Supericons for missing symbols and Diagram Builder
+for process graphics. The checks apply even when a tool is unavailable.
+Screen capture and image-based control require explicit consent for the current task.
+
 Use the desktop palette in `apps/desktop/renderer/desktop-palette.css` for
 Windows and Linux. Apply its semantic tokens to the workspace, forms and app
 dialogs. Keep the shared designer's embedded Symcon palette separate.

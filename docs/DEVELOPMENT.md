@@ -197,6 +197,43 @@ Their connection page highlights Connect or Read inventory when a current read
 is missing. The capture-free desktop smoke also checks that step 4 has no link
 back to itself and no duplicate Symcon warning.
 
+## UI review and assets
+
+When available, consult `../SymconDevelopment/standards/` for `UI_DESIGN.md`,
+`UI_QUALITY.md`, `ICONS.md` and `VISUAL_DOCUMENTATION.md`. These local steps
+also work in a standalone checkout. Tools stay outside builds and runtime.
+
+1. Define the user action and expected state. Keep shared changes in
+   `packages/designer/src`. Preserve the [desktop palette](../AGENTS.md#desktop-visual-identity)
+   and separate host themes. Verify the pinned imports in Symcon and the paired
+   designer and workspace archives in HA when updating those consumers.
+2. Use Impeccable `audit` for focus, contrast and layout, then `harden` for
+   errors, overflow and DE/EN. A manual review covers the same checks.
+   Test narrow windows, large text, light/dark mode, keyboard, wheel boundaries
+   and preservation of unsaved input. Record Windows and Ubuntu separately.
+   For a transfer timeout, simulate a missing acknowledgement and verify that
+   the draft survives without a false success message or an automatic retry.
+3. Reuse local icons first. Search Supericons by generic role. Keep SVGs local,
+   with consistent strokes, a viewBox and preferably currentColor for monochrome
+   inline icons. Give controls localized names and hide decorative icons from
+   assistive technology. Record source and license before redistribution.
+4. Keep Mermaid sources. Use Diagram Builder for local SVG process diagrams
+   where helpful. Check arrows and failure paths against the implementation.
+   Update editable sources, exports and DE/EN alternatives together. Check all
+   SVGs for scripts, event handlers, embedded HTML and external dependencies.
+5. Use synthetic examples only with external tools. Review source, DOM and
+   accessibility data without capture. Disable automatic failure captures.
+   Screen, desktop or window capture and image-based control require prior
+   explicit consent for this task, with target, purpose and scope defined.
+   Report host, package, action, expected and actual result, and open checks.
+   Keep the existing verification steps below.
+
+For a source-only check from the repository root, run the installed Impeccable
+launcher with `detect --json packages/designer/src`. Review warnings in context.
+For example, the top and bottom borders of `.flow-card.drop-before` and
+`.flow-card.drop-after` indicate the drop position during reordering.
+Preserve this feedback when resolving styling issues.
+
 ## Setup and checks
 
 Catalog regressions fill the legacy choice budget before a synthetic window
