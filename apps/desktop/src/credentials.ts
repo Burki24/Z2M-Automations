@@ -31,8 +31,11 @@ export class Credentials {
   constructor(private readonly directory: string, private readonly protector: Protector, private readonly platform: string) {}
   async protectedAvailable(): Promise<boolean> {
     try {
-      return await this.protector.isAsyncEncryptionAvailable() && (this.platform !== 'linux'
-        || ['gnome_libsecret', 'kwallet', 'kwallet5', 'kwallet6'].includes(this.protector.getSelectedStorageBackend()));
+      if (this.platform === 'linux') {
+        const backend = this.protector.getSelectedStorageBackend();
+        if (!['gnome_libsecret', 'kwallet', 'kwallet5', 'kwallet6'].includes(backend)) return false;
+      }
+      return await this.protector.isAsyncEncryptionAvailable();
     } catch { return false; }
   }
   private key(project: string, broker: Broker): string { return createHash('sha256').update(project + ':' + broker.id).digest('hex'); }

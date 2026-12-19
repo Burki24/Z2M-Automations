@@ -132,6 +132,60 @@ test('Linux basic_text, unknown, absent and locked stores never persist secrets;
     vault.clearSession(); assert.equal(await vault.read(project.id, broker), null);
   }
 });
+test('Linux rejects untrusted or unreadable backends before probing the keyring or accessing secrets', async t => {
+  const dir = await directory(t); const project = fixture(); const broker = project.brokers[0];
+  const input = {brokerId: broker.id, username: '', password: 'SYNTHETIC', mode: 'protected'};
+  const provider = protector();
+  await new Credentials(dir, provider, 'linux').store(project.id, broker, input);
+  const file = join(dir, (await readdir(dir))[0]); const original = await readFile(file);
+  for (const backend of ['basic_text', 'unknown', 'unrecognized', null]) {
+    const calls = [];
+    const adapter = osProtection({...provider,
+      getSelectedStorageBackend() {
+        calls.push('backend');
+        if (backend === null) throw new Error('backend unavailable');
+        return backend;
+      },
+      isEncryptionAvailable() { calls.push('availability'); return true; },
+      encryptString() { calls.push('encrypt'); return Buffer.alloc(0); },
+      decryptString() { calls.push('decrypt'); return ''; }
+    }, 'linux');
+    const vault = new Credentials(dir, adapter, 'linux');
+    assert.equal(await vault.status(project.id, broker), 'locked');
+    await assert.rejects(vault.store(project.id, broker, input), /protectionUnavailable/);
+    assert.deepEqual(calls, ['backend', 'backend']);
+    assert.deepEqual(await readFile(file), original);
+  }
+});
+test('Linux probes each supported keyring only after backend selection and rechecks availability', async t => {
+  const dir = await directory(t);
+  for (const backend of ['gnome_libsecret', 'kwallet', 'kwallet5', 'kwallet6']) {
+    const calls = [];
+    let available = true;
+    const adapter = osProtection({...protector(),
+      getSelectedStorageBackend() { calls.push('backend'); return backend; },
+      isEncryptionAvailable() { calls.push('availability'); return available; }
+    }, 'linux');
+    const vault = new Credentials(dir, adapter, 'linux');
+    assert.equal(await vault.protectedAvailable(), true);
+    available = false;
+    assert.equal(await vault.protectedAvailable(), false);
+    assert.deepEqual(calls, ['backend', 'availability', 'backend', 'availability']);
+  }
+});
+test('Windows uses asynchronous protection without querying the Linux backend', async t => {
+  const provider = protector();
+  let available = true;
+  const adapter = osProtection({...provider,
+    isAsyncEncryptionAvailable: async () => available,
+    getSelectedStorageBackend() { throw new Error('Linux only'); },
+    isEncryptionAvailable() { throw new Error('unexpected synchronous probe'); }
+  }, 'win32');
+  const vault = new Credentials(await directory(t), adapter, 'win32');
+  assert.equal(await vault.protectedAvailable(), true);
+  available = false;
+  assert.equal(await vault.protectedAvailable(), false);
+});
 test('Linux checks the actual keyring-backed API even when async availability reports true for fallback', async t => {
   const dir = await directory(t); const project = fixture(); const broker = project.brokers[0];
   let encryptions = 0;

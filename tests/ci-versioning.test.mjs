@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
@@ -121,7 +121,8 @@ function fixture(t) {
   git(root, 'init', '-b', 'dev');
   git(root, 'config', 'user.name', 'Versioning fixture');
   git(root, 'config', 'user.email', 'fixture@example.invalid');
-  const commit = message => { git(root, 'add', 'version.json', 'source.txt'); git(root, 'commit', '-m', message); return git(root, 'rev-parse', 'HEAD'); };
+  copyFileSync(new URL('../.gitattributes', import.meta.url), join(root, '.gitattributes'));
+  const commit = message => { git(root, 'add', '.gitattributes', 'version.json', 'source.txt'); git(root, 'commit', '-m', message); return git(root, 'rev-parse', 'HEAD'); };
   writeFileSync(join(root, 'version.json'), JSON.stringify({version: '0.1.0', build: 0, date: 0}) + '\n');
   writeFileSync(join(root, 'source.txt'), 'Synthetic source\n');
   const sourceSha = commit('Update synthetic source');
@@ -151,6 +152,7 @@ test('both platform checkouts retain the selected version even after the branch 
     const checkout = join(f.root, platform);
     git(f.root, 'clone', '--quiet', '--no-hardlinks', f.root, checkout);
     git(checkout, 'checkout', '--quiet', '--detach', sha);
+    assert.equal(readFileSync(join(checkout, 'version.json'), 'utf8').includes('\r'), false);
     assert.deepEqual(verifyBuildCheckout({root: checkout, ...selected}), selected);
   }
 });

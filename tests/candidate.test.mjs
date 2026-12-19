@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {prepareCandidate} from '../scripts/prepare-candidate.mjs';
@@ -14,6 +14,7 @@ function fixture(t, platform) {
   });
   const git = (...args) => execFileSync('git', args, {cwd: root, encoding: 'utf8'}).trim();
   git('init', '--quiet'); git('config', 'user.name', 'Synthetic'); git('config', 'user.email', 'synthetic@example.invalid');
+  copyFileSync(new URL('../.gitattributes', import.meta.url), join(root, '.gitattributes'));
   writeFileSync(join(root, '.gitignore'), 'artifacts/\napps/desktop/out/\npackages/designer/dist/\n');
   writeFileSync(join(root, 'version.json'), JSON.stringify({version: '0.120.0', build: 42, date: 1800000000}) + '\n');
   git('add', '.'); git('commit', '--quiet', '-m', 'Synthetic candidate source');
