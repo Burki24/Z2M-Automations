@@ -10,7 +10,7 @@ nicht fort.
 
 `Desktop verification` ruft vor dem Bau von Quellpushes oder manuellen Läufen auf
 `dev` den wiederverwendbaren Workflow `Update application metadata` auf. Dieser
-verwendet `Burki24/Symcon_ModuleCI/application-metadata@main`, die vorhandene
+verwendet `Burki24/Symcon_ModuleCI/application-metadata@v1.2.0`, die vorhandene
 Variable `HELPER_SYNC_APP_CLIENT_ID` und das Geheimnis
 `HELPER_SYNC_APP_PRIVATE_KEY`. Die GitHub App benötigt Contents-Schreibrechte
 für dieses Repository. Den Schlüssel nicht in Konfiguration, Protokolle oder

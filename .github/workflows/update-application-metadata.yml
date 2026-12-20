@@ -61,7 +61,7 @@ jobs:
         run: node scripts/check-project.mjs
       - name: Determine and update application metadata
         id: metadata
-        uses: Burki24/Symcon_ModuleCI/application-metadata@main
+        uses: Burki24/Symcon_ModuleCI/application-metadata@v1.2.0
         with:
           source-sha: ${{ github.sha }}
           before-sha: ${{ github.event.before }}

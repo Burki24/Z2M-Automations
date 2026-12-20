@@ -83,6 +83,7 @@ test('metadata is called by the build workflow and hands off its committed versi
   assert.ok(metadata.on.workflow_call.outputs.sha);
   assert.ok(metadata.on.workflow_call.outputs.version);
   const steps = metadata.jobs['update-application-metadata'].steps;
+  assert.equal(steps.find(step => step.id === 'metadata')?.uses, 'Burki24/Symcon_ModuleCI/application-metadata@v1.2.0');
   const commit = steps.findIndex(step => step.name === 'Commit and push metadata only');
   const handoff = steps.findIndex(step => step.run === 'node scripts/ci-build-ref.mjs capture');
   assert.ok(commit >= 0 && handoff > commit, 'the immutable handoff is resolved after the metadata push succeeds');

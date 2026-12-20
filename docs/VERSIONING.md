@@ -7,7 +7,7 @@ The independent application starts at `0.1.0`. Its canonical metadata lives in
 
 `Desktop verification` calls the reusable `Update application metadata` workflow
 before building source pushes or manual runs on `dev`. It uses
-`Burki24/Symcon_ModuleCI/application-metadata@main` and the existing
+`Burki24/Symcon_ModuleCI/application-metadata@v1.2.0` and the existing
 `HELPER_SYNC_APP_CLIENT_ID` variable and `HELPER_SYNC_APP_PRIVATE_KEY` secret.
 The GitHub App must have Contents write permission for this repository. Do not
 copy the key into configuration, logs or source files.
