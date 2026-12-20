@@ -9,7 +9,7 @@
 - This repository contains the standalone desktop application for Windows and
   Linux. It is not a Symcon library and requires neither Symcon nor PHP at runtime.
 - General engineering principles in the sibling `../SymconDevelopment/principles/`
-  directory and relevant private-data and Git guidelines are references when
+  directory and relevant private-data guidelines are references when
   available locally. The desktop rules in this file take precedence. Do not adopt
   Symcon-specific module structures, prefixes, PHP/StylePHP checks or Store rules.
 - A missing sibling repository is not a runtime or build dependency. These rules
@@ -158,12 +158,23 @@ connected Z, and forest green `#3D7058` for the play symbol.
 - Use permanent development branch `dev` and primary branch `main`. Do not create
   separate Windows/Linux source branches. Integrate approved work from `dev` into
   `main`, then synchronize the approved state back to `dev`. Do not delete `dev`.
-- Only the user commits and pushes, through GitHub Desktop. Provide an English
-  commit subject and description after changes. Do not merge, release, sign or
-  publish without a separate request.
+- Do not merge, release, sign or publish without a separate request.
 - Use UTF-8 without BOM and LF as specified in `.gitattributes` and `.editorconfig`.
   Preserve third-party artifacts according to their source contracts.
 - Keep documentation concise and accurate about the current state. A plan is
   neither an implementation nor practical-test evidence. Decide package/application
   versioning as described in `docs/VERSIONING.md`; do not continue Symcon library
   version numbers.
+
+### Commit handoff
+
+Follow the shared Git workflow in
+`../SymconDevelopment/standards/GIT_WORKFLOW.md`, especially
+`#commit-entwurf-in-github-desktop`. The handoff also applies to standalone clones.
+
+- Verify the repository and branch in GitHub Desktop. Enter the English subject
+  in `Summary` and the English explanation in `Description`. Read both back.
+- Preserve existing drafts, file selection and the Git index. Only the user
+  commits and pushes.
+- If entry or verification fails, explain why and provide the two texts in
+  separate plain-text blocks in chat. Otherwise just confirm the handoff.

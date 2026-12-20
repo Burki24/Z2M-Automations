@@ -15,7 +15,7 @@
   noch PHP.
 - Allgemeine Entwicklungsgrundsätze aus dem benachbarten Verzeichnis
   `../SymconDevelopment/principles/` sowie relevante Regeln für private Daten
-  und Git dienen als Referenz, sofern sie lokal vorhanden sind.
+  dienen als Referenz, sofern sie lokal vorhanden sind.
   Die Desktop-Regeln dieser Datei haben Vorrang. Übernimm keine
   Symcon-Modulstrukturen, Präfixe, PHP-/StylePHP-Prüfungen oder Store-Regeln.
 - Ein fehlendes Nachbar-Repository ist keine Laufzeit- oder Build-Abhängigkeit.
@@ -184,11 +184,24 @@ für das verbundene Z und Waldgrün `#3D7058` für das Wiedergabesymbol.
   Erzeuge keine getrennten Windows-/Linux-Quellzweige. Integriere freigegebene
   Arbeit von dev nach main und synchronisiere den freigegebenen Stand zurück
   nach dev. Lösche dev nicht.
-- Ausschließlich der Benutzer committet und pusht über GitHub Desktop.
-  Liefere nach Änderungen englischen Commit-Betreff und Beschreibung.
-  Ohne gesonderten Auftrag weder mergen, veröffentlichen noch signieren.
+- Ohne gesonderten Auftrag weder mergen, veröffentlichen noch signieren.
 - Verwende UTF-8 ohne BOM und LF gemäß `.gitattributes` und `.editorconfig`.
   Erhalte Fremdartefakte entsprechend ihren Quellverträgen.
 - Halte Dokumentation knapp und zutreffend. Ein Plan ist weder Umsetzung noch
   praktischer Prüfnachweis. Entscheide Paket-/App-Versionierung anhand von
   `docs/VERSIONING.md`; führe nicht die Symcon-Bibliotheksnummerierung fort.
+
+<a id="commit-handoff"></a>
+
+### Commit-Übergabe
+
+Befolge den gemeinsamen Git-Workflow in
+`../SymconDevelopment/standards/GIT_WORKFLOW.md`, insbesondere
+`#commit-entwurf-in-github-desktop`. Die Übergabe gilt auch für eigenständige Klone.
+
+- Prüfe Repository und Branch in GitHub Desktop. Trage den englischen Betreff
+  in `Summary` und die englische Erläuterung in `Description` ein. Lies beide Felder zurück.
+- Erhalte vorhandene Entwürfe, Dateiauswahl und Git-Index. Nur der Benutzer
+  committet und pusht.
+- Falls Eintrag oder Prüfung scheitern, nenne den Grund und liefere beide Texte
+  in getrennten Reintextblöcken im Chat. Sonst genügt eine kurze Bestätigung.
