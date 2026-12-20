@@ -17,6 +17,12 @@ export async function runGuidedTransfer({getData, reload, token, runtime = runti
         return data;
     };
     const deadline = now() + timeout;
+    // A cached read can finish after the deadline, but must never authorize a new POST.
+    const commandTarget = () => {
+        const data = current();
+        if (now() >= deadline) throw new MessageError('symcon.transfer.unconfirmed');
+        return data;
+    };
     const complete = async (kind, result) => {
         current(); observe(kind, result);
         while (result.pending) {
@@ -27,7 +33,7 @@ export async function runGuidedTransfer({getData, reload, token, runtime = runti
         }
         return result;
     };
-    let operation = await complete('runtime', await runtime(current(), 'status', {token}));
+    let operation = await complete('runtime', await runtime(commandTarget(), 'status', {token}));
     if (!operation.confirmed) throw new MessageError('symcon.transfer.unconfirmed');
     const restore = resumePrevious === true && operation.executing === true;
     if (restore && typeof operation.resumeAfterRestart !== 'boolean') throw new MessageError('symcon.transfer.unconfirmed');
@@ -38,32 +44,29 @@ export async function runGuidedTransfer({getData, reload, token, runtime = runti
         || Object.values(value.rules ?? {}).some(rule => rule.state === 'running');
     const validate = async () => {
         if (await reload() === false) throw new MessageError('symcon.transfer.unconfirmed');
-        current();
-        const checked = await complete('transfer', await transfer(current(), 'validate', {token}));
+        const checked = await complete('transfer', await transfer(commandTarget(), 'validate', {token}));
         if (!checked.canStore || checked.status !== 'validated') throw new MessageError('symcon.transfer.checkFailed');
         current().transfer = checked;
     };
     // Validation also checks required partner catalogs without changing operation.
     await validate();
     if (needsStop(operation)) {
-        operation = await complete('runtime', await runtime(current(), 'deactivate', {token, resume: false}));
+        operation = await complete('runtime', await runtime(commandTarget(), 'deactivate', {token, resume: false}));
         if (!operation.confirmed || needsStop(operation)) throw new MessageError('symcon.transfer.unconfirmed');
         current().runtime = operation;
         await validate();
     }
-    const stored = await complete('transfer', await transfer(current(), 'store', {token}));
+    const stored = await complete('transfer', await transfer(commandTarget(), 'store', {token}));
     current().transfer = stored;
     if (stored.status !== 'stored' || stored.receiverConfirmed !== true) throw new MessageError('symcon.transfer.unconfirmed');
     if (restore) {
         try {
             if (!Number.isSafeInteger(stored.storedRevision) || stored.storedRevision < 1) throw new Error('revision_unknown');
             if (now() >= deadline || await reload() === false) throw new Error('view_changed');
-            current();
-            operation = await complete('runtime', await runtime(current(), 'status', {token}));
+            operation = await complete('runtime', await runtime(commandTarget(), 'status', {token}));
             if (!operation.confirmed || operation.executing || !operation.canActivate || operation.storedRevision !== stored.storedRevision) throw new Error('runtime_changed');
             current().runtime = operation;
-            if (now() >= deadline) throw new Error('expired');
-            operation = await complete('runtime', await runtime(current(), 'activate', {token, resume: previousRecovery}));
+            operation = await complete('runtime', await runtime(commandTarget(), 'activate', {token, resume: previousRecovery}));
             if (!operation.confirmed || !operation.executing || operation.activeRevision !== stored.storedRevision
                 || operation.resumeAfterRestart !== previousRecovery) throw new Error('activation_unconfirmed');
             return {...stored, resumed: true};

@@ -703,6 +703,15 @@ neue Desktop-/Werkzeugquellen nutzen zwei. Fremdquellen unverändert erhalten.
 
 <a id="platform-verification"></a>
 
+Für die geführte Symcon-Übertragung im gemeinsamen Designer gilt eine einzige
+Frist von 120 Sekunden für den Start von Befehlen. Ab Fristablauf darf auch
+nach erfolgreicher Prüfung, einem Stopp oder einer Aktualisierung kein neuer
+POST beginnen. Eine Abfrage des zwischengespeicherten Status darf enden und
+eine bestätigte Speicherung bleibt erhalten. Bei Zeitüberschreitung keinen
+Befehl wiederholen. Nach dem Build prüft
+`node --test tests/guided-transfer-deadline.test.mjs` die Grenze mit
+simulierter Uhr.
+
 ## Plattformprüfung
 
 Die Desktop-CI-Matrix verwendet Windows und Ubuntu 24.04 aus demselben Commit.

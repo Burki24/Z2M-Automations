@@ -625,6 +625,13 @@ remain in Symcon; the Z2M runtime/schema remain canonical there too. Imported
 shared sources retain their existing four-space formatting; new desktop/tooling
 sources use two spaces. Preserve third-party sources unchanged.
 
+The guided Symcon transfer in the shared designer uses one 120-second window
+for starting commands. At or after the deadline, no new POST may start, even
+after a successful validation, stop or refresh. A cached read may finish and an
+already confirmed store remains recorded. Never replay a command on timeout.
+After building, run `node --test tests/guided-transfer-deadline.test.mjs` to
+check both sides of the boundary with a simulated clock.
+
 ## Platform verification
 
 The desktop CI matrix uses Windows and Ubuntu 24.04 from the same commit.
